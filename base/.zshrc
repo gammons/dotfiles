@@ -57,7 +57,7 @@ alias dcb='docker compose build'
 alias prodb="npx heroku run --size=performance-l /bin/bash -a musashi-production"
 alias prodc="npx heroku run bundle exec rails c -a musashi-production"
 alias p='k9s -n truelist'
-alias oc='opencode'
+alias oc='opencode --standalone'
 alias fd='fd --hidden'
 
 alias dcu='docker-compose up'
