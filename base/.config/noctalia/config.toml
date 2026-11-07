@@ -1,4 +1,4 @@
-# Noctalia v5 config, ported from the v4 settings.json in this directory.
+# Noctalia v5 config, ported from the old v4 settings.json.
 # Only deliberate choices are set here; everything else uses v5 defaults.
 # GUI changes land in ~/.local/state/noctalia/settings.toml and override this file.
 

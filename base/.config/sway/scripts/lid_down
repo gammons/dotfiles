@@ -21,7 +21,7 @@ if [ "$external_count" -gt 0 ]; then
   swaymsg output DP-3 scale 1.0 pos 0 0 res 3840x2160@144Hz
 else
   echo "taking suspend path"
-  qs ipc -c noctalia-shell call lockScreen lock &
+  noctalia msg session lock &
   echo "lock launched (bg), exit code: $?"
   sleep 1
   echo "about to suspend"

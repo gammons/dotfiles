@@ -390,19 +390,7 @@ fprintd-list "$USER"    # show enrolled fingers
 
 That covers the greeter login, the Noctalia lock screen, `sudo`, and polkit prompts.
 
-#### Keep Noctalia's "Auto-start authentication" off
-
-`general.autoStartAuth` must stay `false`, otherwise fingerprint breaks after suspend.
-
-With it enabled and `lockOnSuspend` on, suspending locks the screen and immediately opens a PAM conversation. `pam_fprintd` claims the sensor, the machine suspends in the same second, the verify fails, and PAM falls through to `pam_unix`. On resume the conversation is already parked at the password prompt, so no fingerprint is offered — and it can't be retriggered, because clearing the field calls `startAuth()`, which returns early while that stale session is still open:
-
-```
-20:43:58  Starting PAM authentication for user: grant     <- lock on suspend
-20:43:58  kernel: PM: suspend entry (s2idle)              <- same second
-20:44:03  PAM message: Password:   responseRequired: true  <- fingerprint stage gone
-```
-
-With `autoStartAuth` off, no PAM session exists at lock time, so nothing can be stranded by suspend. Press Enter once and the fingerprint prompt appears, on a normal lock or after a resume.
+The Noctalia lock screen talks to fprintd directly over D-Bus (enabled by `[lockscreen] fingerprint = true` in `base/.config/noctalia/config.toml`).
 
 #### Why there are two greetd PAM stacks
 
@@ -481,58 +469,11 @@ yay -S brother-hll3270cdw
 
 ### Known Issues
 
-**Noctalia crashes (SIGSEGV) after Qt upgrade**
+**Never restart noctalia while the screen is locked**
 
-After running `yay -Syu`, noctalia may crash with a SIGSEGV in `xdg_popup_configure` when opening popups. This happens because yay can build AUR packages (like `noctalia-qs`) *before* pacman upgrades their dependencies (like Qt), resulting in an ABI mismatch.
+The lock screen holds a `WlSessionLock`; if the client dies without unlocking, the compositor is required to stay locked and sway shows a blank/red screen. There is no unlock IPC — only `noctalia msg session lock`. If a lock screen ever traps you, switch to a TTY with **Ctrl+Alt+F2** and run `pkill -u "$USER" sway` to drop back to the greeter. If the fingerprint sensor is stuck claimed, `sudo systemctl restart fprintd` clears it.
 
-**Fix:** Rebuild noctalia-qs after a Qt upgrade:
-
-```bash
-yay -S noctalia-qs --rebuild
-```
-
-**Noctalia lock screen ignores the fingerprint reader**
-
-With both **Auto-start authentication** and **Allow password login with fprintd** enabled, Noctalia's lock screen can stop responding to the sensor. `allowPasswordWithFprintd` runs `fprintd-verify` to occupy the sensor while you type, but `tryUnlock()` doesn't stop that process before starting PAM auth, so `pam_fprintd` can't claim the device:
-
-```
-fprintd[825306]: Authorization denied to :1.1325 to call method 'Claim'
-  for device 'Goodix MOC Fingerprint Sensor': Device was already claimed
-```
-
-**Fix:** in `/etc/xdg/quickshell/noctalia-shell/Modules/LockScreen/LockContext.qml`, release the sensor before PAM tries to claim it, and guard against opening a second PAM conversation. Add a **new** property for that guard:
-
-```qml
-// "A PAM conversation is currently open." Never bind this to UI state.
-property bool pamSessionActive: false
-
-function startAuth() {
-  if (pamSessionActive) {
-    return;
-  }
-  occupyFingerprintSensorProc.running = false;  // release sensor for pam_fprintd
-  pam.start();
-  pamSessionActive = true;
-}
-```
-
-Call `startAuth()` from `onPamReadyChanged`, from the empty-text branch of `onCurrentTextChanged`, and at the end of `tryUnlock()`. Clear `pamSessionActive = false` in `onCompleted`, in `onError`, and where `pam.abort()` is called.
-
-> **Do not reuse `unlockInProgress` as that guard.** It means "a credential was submitted, awaiting the PAM result", and the UI binds the password field to it:
->
-> ```qml
-> TextInput { enabled: !lockContext.unlockInProgress }
-> ```
->
-> Setting it at `pam.start()` makes the lock screen show "enter your password" while the input is **disabled**, so you can type nothing and the fingerprint stage has already passed. With `autoStartAuth` enabled that happens the instant the screen locks. Leave `unlockInProgress` assigned only in the two `pam.respond()` paths.
-
-Then `systemctl --user restart noctalia.service`. If the sensor is stuck claimed, `sudo systemctl restart fprintd` clears it.
-
-**Never restart noctalia while the screen is locked.** It holds a `WlSessionLock`; if the client dies without unlocking, the compositor is required to stay locked and sway shows a blank/red screen. There is no unlock IPC — only `lockScreen lock`. If a lock screen ever traps you, switch to a TTY with **Ctrl+Alt+F2** and run `pkill -u "$USER" sway` to drop back to the greeter.
-
-This patches a package-owned file, so **`noctalia-shell` updates will overwrite it** — re-apply if the symptom returns, and check whether it's been fixed upstream first. It is deliberately not automated in `automated_install.py` for that reason.
-
-Related upstream issues (both against the v5 C++ rewrite, not the 4.7.x QML shell, but the same root causes):
+Related upstream issues:
 [#3602](https://github.com/noctalia-dev/noctalia/issues/3602) — lock screen `Claim()` asks for `enroll` instead of `verify`, which is why the polkit rule above grants both.
 [#3277](https://github.com/noctalia-dev/noctalia/issues/3277) — the hardcoded `login` PAM service makes password entry block on `pam_fprintd`.
 

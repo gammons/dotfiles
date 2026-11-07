@@ -112,7 +112,7 @@ PACKAGES = [
     # Sway & Wayland (swayfx is installed separately in post-install; see below)
     "fuzzel",
     "grim",
-    "noctalia-shell",
+    "noctalia",
     "playerctl",
     "slurp",
     "swappy",
