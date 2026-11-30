@@ -200,7 +200,6 @@ bindsym $mod+r mode "resize"
 # My vars
 ############################
 
-set $wallpaper_script $HOME/.bin/wallpaper
 set $ruby ~/.rubies/ruby-2.6.1/bin/ruby
 
 ############################
@@ -209,8 +208,6 @@ set $ruby ~/.rubies/ruby-2.6.1/bin/ruby
 
 exec ~/.config/sway/scripts/startup
 exec_always ~/.config/sway/scripts/clamshell
-
-exec swaybg --color=#000000
 
 # Export sway env vars to systemd and start noctalia.
 # exec_always ensures env is refreshed on sway reload and when switching between user sessions.
@@ -280,7 +277,7 @@ bindsym $mod+c exec swaymsg '\
 
 bindsym $mod+shift+u exec --no-startup-id $term --title=dropdown-terminal
 
-bindsym $mod+w exec --no-startup-id $wallpaper_script
+bindsym $mod+w exec noctalia msg panel-toggle wallpaper
 bindsym $mod+q workspace back_and_forth
 
 # Volume and music control

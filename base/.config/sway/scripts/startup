@@ -17,6 +17,3 @@ done
 
 # xdg desktop wlr thing for screen sharing
 /usr/lib/xdg-desktop-portal --replace &
-
-~/.bin/wallpaper &
-~/.config/sway/scripts/wallpaper_timer &

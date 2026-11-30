@@ -14,6 +14,12 @@ setup_wizard_enabled = false
     [shell.launcher]
     pinned = [ "slack.desktop" ]
 
+    [shell.screenshot]
+    annotate = true
+
+[audio]
+enable_power_sounds = false
+
 [theme]
 mode = "dark"
 source = "builtin"
@@ -21,6 +27,7 @@ builtin = "Tokyo-Night"
 
 [location]
 address = "Conshohocken, PA"
+auto_locate = true
 
 [weather]
 enabled = true
@@ -65,15 +72,16 @@ position = "top_right"
 position = "top_right"
 
 [dock]
-enabled = true
+enabled = false
 position = "bottom"
 auto_hide = true
 
+# Wallpaper image choice is per-user and lives in ~/.local/state/noctalia/settings.toml
 [wallpaper]
-enabled = false
+enabled = true
 
 [plugins]
-enabled = [ "thepunkoff/pomodoro" ]
+enabled = [ "thepunkoff/pomodoro", "noctalia/wallhaven" ]
 
 # Floating top bar
 [bar.default]
@@ -87,6 +95,7 @@ widget_spacing = 6
 start = [ "launcher", "workspaces", "active_window" ]
 center = [ "media", "weather" ]
 end = [
+    "wallhaven",
     "cpu",
     "temp",
     "ram",
@@ -115,6 +124,9 @@ max_length = 145.0
 
 [widget.pomodoro]
 type = "thepunkoff/pomodoro:widget"
+
+[widget.wallhaven]
+type = "noctalia/wallhaven:wallhaven"
 
 [widget.battery]
 display_mode = "graphic"
