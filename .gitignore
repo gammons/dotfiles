@@ -55,6 +55,7 @@ base/.local/share/applications/*.desktop
 base/.local/share/applications/mimeapps.list
 base/.local/share/applications/mimeinfo.cache
 !base/.local/share/applications/slack.desktop
+!base/.local/share/applications/grok-bot.desktop
 
 # Created by changetheme
 base/.config/swaylock/config
