@@ -1,0 +1,6 @@
+[screencast]
+# Picker for screen/window sharing. fuzzel exits when it loses keyboard focus,
+# and Chrome's share dialog takes focus back right after fuzzel opens, which
+# cancels the share before you can pick; hence --no-exit-on-keyboard-focus-loss.
+chooser_type=dmenu
+chooser_cmd=fuzzel -d -l 10 -p 'Select a source to share: ' --no-exit-on-keyboard-focus-loss

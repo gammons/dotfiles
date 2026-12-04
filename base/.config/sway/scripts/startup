@@ -15,5 +15,6 @@ done
 # Polkit agent
 /usr/lib/xfce-polkit/xfce-polkit &
 
-# xdg desktop wlr thing for screen sharing
-/usr/lib/xdg-desktop-portal --replace &
+# xdg-desktop-portal is D-Bus/systemd activated on demand. Do not launch it
+# here: started from sway it lacks XDG_CURRENT_DESKTOP=sway, skips
+# sway-portals.conf, and offers no ScreenCast (only Chrome windows shareable).

@@ -22,12 +22,24 @@ done
 
 # Export essential Wayland/Sway environment variables to the systemd user
 # manager so that user services (like noctalia) inherit them.
+# XDG_SESSION_TYPE: greetd starts sway with "tty"; Chrome's WebRTC only uses the
+# screen-share portal when it is "wayland" (else X11 capture: black/empty).
 dbus-update-activation-environment --systemd \
     DISPLAY \
     WAYLAND_DISPLAY \
     SWAYSOCK \
     XDG_CURRENT_DESKTOP=sway \
+    XDG_SESSION_TYPE=wayland \
     QT_QPA_PLATFORM=wayland
+
+# xdg-desktop-portal (a user service) outlives sway, but its wlr backend exits
+# with the Wayland connection, leaving the portal with nothing to screen-share
+# from. When the backend is not running (a fresh sway, not a reload, which
+# would cut off an active share), restart the portal so it picks up the env
+# above and reactivates xdg-desktop-portal-wlr against this sway.
+if ! systemctl --user is-active --quiet xdg-desktop-portal-wlr.service; then
+    systemctl --user restart xdg-desktop-portal.service
+fi
 
 # Start the graphical session target. This pulls in any enabled services that
 # have WantedBy=graphical-session.target (including noctalia.service).
