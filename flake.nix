@@ -21,6 +21,7 @@
         ./hosts/vm
         ./modules/base.nix
         ./modules/services.nix
+        ./modules/packages.nix
       ];
     in
     {

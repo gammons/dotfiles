@@ -26,3 +26,26 @@ with subtest("services: system daemons and user groups"):
     for user in ["grant", "grant-work"]:
         machine.succeed(f"id -nG {user} | grep -qw docker")
         machine.succeed(f"id -nG {user} | grep -qw networkmanager")
+
+with subtest("packages: every tool is on PATH"):
+    binaries = [
+        # CLI
+        "git", "ghostty", "foot", "atuin", "bat", "btop", "eza", "fd", "fzf",
+        "jq", "nvim", "starship", "ag", "tig", "tmux", "tree-sitter", "wget",
+        "unzip", "htop", "nnn", "telnet", "dig", "keychain", "screenfetch",
+        "restic", "brightnessctl", "impala", "fc-list",
+        # Wayland tools
+        "fuzzel", "grim", "slurp", "swappy", "satty", "wayfreeze", "swaybg",
+        "swayidle", "swaylock", "swaync", "swayosd-server", "waybar", "wl-copy",
+        "wlsunset", "playerctl", "pavucontrol",
+        # Dev
+        "docker-compose", "helm", "k9s", "aws", "bun", "gh", "go", "mise",
+        "node", "pnpm",
+        # Apps
+        "google-chrome-stable", "slack", "spotify", "obsidian", "pcmanfm",
+        "system-config-printer",
+    ]
+    missing = [b for b in binaries if machine.execute(f"command -v {b}")[0] != 0]
+    assert not missing, f"missing from PATH: {missing}"
+    machine.succeed("docker buildx version")
+    machine.succeed("docker compose version")
