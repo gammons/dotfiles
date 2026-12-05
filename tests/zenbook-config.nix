@@ -14,6 +14,7 @@ let
     { ok = c.fileSystems."/".fsType == "btrfs"; msg = "/ is btrfs"; }
     { ok = lib.any (s: s.device == "/.swapvol/swapfile") c.swapDevices; msg = "swap file configured"; }
     { ok = c.boot.resumeDevice == "/dev/mapper/crypted"; msg = "resume device"; }
+    { ok = lib.any (p: builtins.match "resume_offset=[0-9]+" p != null) c.boot.kernelParams; msg = "resume_offset kernel parameter"; }
     { ok = c.zramSwap.enable; msg = "zram on"; }
     { ok = login.HandleLidSwitch == "suspend-then-hibernate"; msg = "lid suspend-then-hibernate"; }
     { ok = c.systemd.sleep.settings.Sleep.HibernateDelaySec == "2h"; msg = "HibernateDelaySec 2h"; }

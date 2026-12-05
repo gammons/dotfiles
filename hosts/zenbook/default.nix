@@ -23,6 +23,9 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  # From: btrfs inspect-internal map-swapfile -r /.swapvol/swapfile (on the Zenbook).
+  # Re-check it if the swap file is ever recreated.
+  boot.kernelParams = [ "resume_offset=533760" ];
 
   hardware.enableRedistributableFirmware = true;
   hardware.bluetooth.enable = true;
