@@ -228,8 +228,8 @@ hide_edge_borders smart
 # My binds
 ############################
 
-set $brightnessUpCmd /usr/bin/brightnessctl set 5%- 2&>1 > /tmp/brightness
-set $brightnessDownCmd /usr/bin/brightnessctl set +5%
+set $brightnessUpCmd brightnessctl set 5%- 2&>1 > /tmp/brightness
+set $brightnessDownCmd brightnessctl set +5%
 
 bindsym --release F10 exec --no-startup-id grim -g "$(slurp)" - | swappy -f - -o - | wl-copy
 

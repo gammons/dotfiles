@@ -25,7 +25,7 @@ else
   echo "lock launched (bg), exit code: $?"
   sleep 1
   echo "about to suspend"
-  if systemctl suspend; then
+  if systemctl suspend-then-hibernate || systemctl suspend; then
     echo "suspend exit code: 0"
   else
     rc=$?

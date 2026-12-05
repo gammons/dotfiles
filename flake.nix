@@ -30,15 +30,18 @@
         modules = vmModules;
       };
 
-      checks.${system}.vm = nixpkgs.lib.nixos.runTest {
-        name = "vm";
-        hostPkgs = nixpkgs.legacyPackages.${system};
-        node.specialArgs = { inherit inputs; };
-        nodes.machine = {
-          imports = vmModules;
-          virtualisation.memorySize = 4096;
+      checks.${system} = {
+        vm = nixpkgs.lib.nixos.runTest {
+          name = "vm";
+          hostPkgs = pkgs;
+          node.specialArgs = { inherit inputs; };
+          nodes.machine = {
+            imports = vmModules;
+            virtualisation.memorySize = 4096;
+          };
+          testScript = builtins.readFile ./tests/vm.py;
         };
-        testScript = builtins.readFile ./tests/vm.py;
+        dotfiles-paths = import ./tests/dotfiles-paths.nix { inherit pkgs; };
       };
 
       # Nix-built QEMU can't load the host's GL drivers on a non-NixOS host
