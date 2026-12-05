@@ -7,10 +7,19 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { self, nixpkgs, ... }@inputs:
+    {
+      self,
+      nixpkgs,
+      disko,
+      ...
+    }@inputs:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -42,6 +51,7 @@
           testScript = builtins.readFile ./tests/vm.py;
         };
         dotfiles-paths = import ./tests/dotfiles-paths.nix { inherit pkgs; };
+        zenbook-disk = import ./tests/zenbook-disk.nix { inherit pkgs disko; };
       };
 
       # Nix-built QEMU can't load the host's GL drivers on a non-NixOS host
