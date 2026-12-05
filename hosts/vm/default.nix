@@ -41,5 +41,8 @@
       };
     };
     services.openssh.settings.PasswordAuthentication = true;
+    # QEMU's gtk,gl=on display draws virtio-gpu's hardware cursor upside down;
+    # have sway draw the cursor into the frame instead.
+    environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";
   };
 }
