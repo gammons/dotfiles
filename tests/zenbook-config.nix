@@ -1,0 +1,38 @@
+# Evaluation-time assertions on the Zenbook config; fails the build with the list of problems.
+{ pkgs, config }:
+let
+  inherit (pkgs) lib;
+  c = config;
+  users = lib.attrNames c.my.users;
+  login = c.services.logind.settings.Login;
+  rootKeys = c.users.users.root.openssh.authorizedKeys;
+  checks = [
+    { ok = c.networking.hostName == "zenbook"; msg = "hostName is zenbook"; }
+    { ok = c.boot.kernelPackages.kernel.version == pkgs.linuxPackages_latest.kernel.version; msg = "kernel is linuxPackages_latest"; }
+    { ok = c.boot.loader.systemd-boot.enable; msg = "systemd-boot enabled"; }
+    { ok = c.boot.initrd.luks.devices ? crypted; msg = "LUKS device crypted"; }
+    { ok = c.fileSystems."/".fsType == "btrfs"; msg = "/ is btrfs"; }
+    { ok = lib.any (s: s.device == "/.swapvol/swapfile") c.swapDevices; msg = "swap file configured"; }
+    { ok = c.boot.resumeDevice == "/dev/mapper/crypted"; msg = "resume device"; }
+    { ok = c.zramSwap.enable; msg = "zram on"; }
+    { ok = login.HandleLidSwitch == "suspend-then-hibernate"; msg = "lid suspend-then-hibernate"; }
+    { ok = c.systemd.sleep.settings.Sleep.HibernateDelaySec == "2h"; msg = "HibernateDelaySec 2h"; }
+    { ok = c.services.power-profiles-daemon.enable; msg = "power-profiles-daemon on"; }
+    { ok = !c.services.tlp.enable; msg = "TLP off"; }
+    { ok = c.hardware.cpu.amd.updateMicrocode; msg = "AMD microcode (nixos-hardware)"; }
+    { ok = c.hardware.enableRedistributableFirmware; msg = "redistributable firmware"; }
+    { ok = c.services.fwupd.enable; msg = "fwupd on"; }
+    { ok = c.hardware.bluetooth.enable; msg = "bluetooth on"; }
+    { ok = c.virtualisation.libvirtd.enable && c.programs.virt-manager.enable; msg = "libvirt + virt-manager"; }
+    { ok = lib.all (u: lib.elem "libvirtd" c.users.users.${u}.extraGroups) users; msg = "users in libvirtd"; }
+    { ok = lib.all (u: c.users.users.${u}.initialPassword == null && c.users.users.${u}.hashedPassword == null && c.users.users.${u}.initialHashedPassword == null) users; msg = "no passwords in the repo"; }
+    { ok = c.services.openssh.enable && c.services.openssh.settings.PasswordAuthentication == false; msg = "sshd key-only"; }
+    { ok = c.services.openssh.settings.PermitRootLogin == "prohibit-password"; msg = "root login by key only"; }
+    { ok = rootKeys.keyFiles != [ ] || rootKeys.keys != [ ]; msg = "root has an SSH key"; }
+  ];
+  failed = lib.filter (x: !x.ok) checks;
+in
+if failed == [ ] then
+  pkgs.runCommand "zenbook-config" { } "touch $out"
+else
+  throw "zenbook-config failed:\n${lib.concatMapStringsSep "\n" (x: "  - ${x.msg}") failed}"

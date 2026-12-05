@@ -11,6 +11,10 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -23,20 +27,31 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      vmModules = [
-        ./hosts/vm
+      sharedModules = [
         ./modules/base.nix
         ./modules/services.nix
         ./modules/packages.nix
         ./modules/desktop.nix
         ./modules/home.nix
       ];
+      vmModules = [ ./hosts/vm ] ++ sharedModules;
+      zenbookModules = [
+        ./hosts/zenbook
+        disko.nixosModules.disko
+      ]
+      ++ sharedModules;
     in
     {
       nixosConfigurations.vm = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = { inherit inputs; };
         modules = vmModules;
+      };
+
+      nixosConfigurations.zenbook = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = zenbookModules;
       };
 
       checks.${system} = {
@@ -52,6 +67,10 @@
         };
         dotfiles-paths = import ./tests/dotfiles-paths.nix { inherit pkgs; };
         zenbook-disk = import ./tests/zenbook-disk.nix { inherit pkgs disko; };
+        zenbook-config = import ./tests/zenbook-config.nix {
+          inherit pkgs;
+          inherit (self.nixosConfigurations.zenbook) config;
+        };
       };
 
       # Nix-built QEMU can't load the host's GL drivers on a non-NixOS host

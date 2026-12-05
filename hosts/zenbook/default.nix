@@ -1,0 +1,46 @@
+# ASUS Zenbook S 13 OLED (UM5302TA): Ryzen 7 6800U, Radeon 680M.
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
+{
+  imports = with inputs.nixos-hardware.nixosModules; [
+    (import ./disk.nix { })
+    ./sleep.nix
+    ./hardware-configuration.nix
+    common-cpu-amd
+    common-cpu-amd-pstate
+    common-gpu-amd
+    common-pc-laptop
+    common-pc-ssd
+  ];
+
+  networking.hostName = "zenbook";
+
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  hardware.enableRedistributableFirmware = true;
+  hardware.bluetooth.enable = true;
+  services.fwupd.enable = true;
+  # noctalia's power widget uses this; common-pc-laptop turns TLP off when it's on.
+  services.power-profiles-daemon.enable = true;
+
+  services.openssh.settings = {
+    PasswordAuthentication = false;
+    PermitRootLogin = "prohibit-password";
+  };
+
+  virtualisation.libvirtd.enable = true;
+  programs.virt-manager.enable = true;
+
+  users.users = lib.mapAttrs (_: _: { extraGroups = [ "libvirtd" ]; }) config.my.users // {
+    # No passwords in this public repo: root accepts this key, and user passwords
+    # are set with passwd during install.
+    root.openssh.authorizedKeys.keyFiles = [ ./root-authorized-keys ];
+  };
+}
