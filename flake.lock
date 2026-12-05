@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "dotfiles": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796411034,
-        "narHash": "sha256-WNZkcg0AR1fpYAA/6XGmFStzQklLa5anjKU3OiSrAuA=",
-        "ref": "refs/heads/main",
-        "rev": "9719d08c4ac04203f071c47602caba6100515bcd",
-        "revCount": 451,
-        "type": "git",
-        "url": "file:///home/grant-work/dotfiles"
-      },
-      "original": {
-        "type": "git",
-        "url": "file:///home/grant-work/dotfiles"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -54,7 +38,6 @@
     },
     "root": {
       "inputs": {
-        "dotfiles": "dotfiles",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs"
       }

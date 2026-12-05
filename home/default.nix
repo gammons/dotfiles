@@ -1,7 +1,7 @@
-{ config, lib, inputs, ... }:
+{ config, lib, ... }:
 let
   # Read only to list files; links point at the live repo in ~/dotfiles.
-  base = "${inputs.dotfiles}/base";
+  base = ../base;
 
   excluded = [
     ".stow-local-ignore"
@@ -20,7 +20,7 @@ let
         let
           rel = if prefix == "" then name else "${prefix}/${name}";
         in
-        if type == "directory" then listFiles "${dir}/${name}" rel else [ rel ]
+        if type == "directory" then listFiles (dir + "/${name}") rel else [ rel ]
       ) (builtins.readDir dir)
     );
 
