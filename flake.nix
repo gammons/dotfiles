@@ -23,6 +23,7 @@
         ./modules/services.nix
         ./modules/packages.nix
         ./modules/desktop.nix
+        ./modules/home.nix
       ];
     in
     {

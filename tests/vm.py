@@ -69,3 +69,51 @@ with subtest("desktop: greetd, swayfx, noctalia unit, fonts, portals"):
     machine.succeed("test -e /run/current-system/sw/share/xdg-desktop-portal/portals/wlr.portal")
     machine.succeed("test -e /run/current-system/sw/share/xdg-desktop-portal/portals/gtk.portal")
     machine.succeed("test -e /etc/pam.d/swaylock")
+
+
+def hm_target(path):
+    """Follow Home Manager's /nix/store link chain; return the first target outside the store."""
+    target = path
+    while True:
+        target = machine.succeed(f"readlink '{target}'").strip()
+        if not target.startswith("/nix/store/"):
+            return target
+
+
+def hm_unit(user):
+    """Home Manager escapes the user name in its unit (grant-work -> grant\\x2dwork)."""
+    escaped = machine.succeed(f"systemd-escape --path {user}").strip()
+    return f"home-manager-{escaped}.service"
+
+
+with subtest("home: per-file dotfile links for both users"):
+    for user in ["grant", "grant-work"]:
+        machine.wait_for_unit(hm_unit(user))
+        home = f"/home/{user}"
+        repo = f"{home}/dotfiles/base"
+        for rel in [
+            ".zshrc",
+            ".config/sway/config",
+            ".config/fuzzel/fuzzel.ini",
+            ".config/themes/kanagawa/sway.conf",
+            ".bin/changetheme",
+        ]:
+            got = hm_target(f"{home}/{rel}")
+            assert got == f"{repo}/{rel}", f"{user}: {rel} -> {got}"
+        # Directories are real, not folded links into the repo.
+        machine.succeed(f"test -d {home}/.config/sway -a ! -L {home}/.config/sway")
+        for rel in [
+            ".config/systemd/user/noctalia.service",
+            ".config/systemd/user/graphical-session.target.wants/noctalia.service",
+            ".local/share/applications/slack.desktop",
+            ".stow-local-ignore",
+        ]:
+            machine.fail(f"test -e {home}/{rel} -o -L {home}/{rel}")
+
+with subtest("home: themes/current defaults to kanagawa and is never overwritten"):
+    for user in ["grant", "grant-work"]:
+        current = f"/home/{user}/.config/themes/current"
+        assert machine.succeed(f"readlink {current}").strip() == "kanagawa"
+        machine.succeed(f"ln -sfn nord {current}")
+        machine.succeed(f"systemctl restart '{hm_unit(user)}'")
+        assert machine.succeed(f"readlink {current}").strip() == "nord"
