@@ -1,0 +1,57 @@
+{ lib, pkgs, ... }:
+{
+  programs.sway = {
+    enable = true;
+    package = pkgs.swayfx;
+    # Sway tools are listed in modules/packages.nix.
+    extraPackages = [ ];
+  };
+  security.pam.services.swaylock = { };
+
+  programs.noctalia = {
+    enable = true;
+    systemd.enable = true;
+  };
+  systemd.user.services.noctalia = {
+    unitConfig.StartLimitIntervalSec = 0;
+    serviceConfig.RestartSec = 1;
+  };
+
+  services.greetd = {
+    enable = true;
+    settings.default_session = {
+      command = "${lib.getExe pkgs.tuigreet} --time --remember --cmd sway";
+      user = "greeter";
+    };
+  };
+  # tuigreet --remember stores the last user here.
+  systemd.tmpfiles.rules = [ "d /var/cache/tuigreet 0755 greeter greeter -" ];
+
+  xdg.portal = {
+    enable = true;
+    wlr.enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  };
+
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+    jack.enable = true;
+    wireplumber.enable = true;
+  };
+
+  services.gnome.gnome-keyring.enable = true;
+  services.upower.enable = true;
+  security.polkit.enable = true;
+
+  fonts.packages = with pkgs; [
+    noto-fonts
+    noto-fonts-cjk-sans
+    noto-fonts-color-emoji
+    nerd-fonts.caskaydia-mono
+    nerd-fonts.roboto-mono
+  ];
+}

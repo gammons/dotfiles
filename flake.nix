@@ -22,6 +22,7 @@
         ./modules/base.nix
         ./modules/services.nix
         ./modules/packages.nix
+        ./modules/desktop.nix
       ];
     in
     {
