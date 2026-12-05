@@ -20,6 +20,7 @@
       vmModules = [
         ./hosts/vm
         ./modules/base.nix
+        ./modules/services.nix
       ];
     in
     {

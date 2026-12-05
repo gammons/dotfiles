@@ -9,3 +9,20 @@ with subtest("base: users, shells, nix settings, locale"):
     machine.succeed("grep -Eq '^experimental-features = .*flakes' /etc/nix/nix.conf")
     machine.succeed('[ "$(hostname)" = nixos-vm ]')
     machine.succeed("readlink /etc/localtime | grep -q America/New_York")
+
+with subtest("services: system daemons and user groups"):
+    for unit in [
+        "NetworkManager.service",
+        "systemd-resolved.service",
+        "docker.service",
+        "tailscaled.service",
+        "avahi-daemon.service",
+        "sshd.service",
+        "cups.socket",
+    ]:
+        machine.wait_for_unit(unit)
+    machine.succeed("grep -q '^wifi.backend=iwd' /etc/NetworkManager/NetworkManager.conf")
+    machine.succeed("grep -q mdns4_minimal /etc/nsswitch.conf")
+    for user in ["grant", "grant-work"]:
+        machine.succeed(f"id -nG {user} | grep -qw docker")
+        machine.succeed(f"id -nG {user} | grep -qw networkmanager")
