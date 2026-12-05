@@ -68,5 +68,39 @@
     obsidian
     pcmanfm
     system-config-printer
+
+    # Found on the Arch laptop (2026-12-05 scan)
+    kubectl
+    terraform
+    google-cloud-sdk
+    dotnet-sdk
+    postgresql
+    mosh
+    csvlens
+    vhs
+    wtype
+    rsync
+    zip
+    nfs-utils
+
+    opencode
+    claude-code
+    doppler
+    render-cli
+    agent-browser
+
+    powertop
+    ddcutil
+    i2c-tools
+    lshw
+    dmidecode
+    libinput
+
+    kitty
+    cameractrls
+    orca-slicer
+    paseo
+    spotifast
+    handy
   ];
 }

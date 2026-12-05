@@ -47,6 +47,28 @@
   services.upower.enable = true;
   security.polkit.enable = true;
 
+  programs.steam.enable = true;
+  programs.thunar.enable = true;
+  services.tumbler.enable = true;
+  services.gvfs.enable = true;
+  programs.localsend.enable = true;
+  programs.gpu-screen-recorder.enable = true;
+
+  # Run prebuilt binaries (~/.local/bin, npm globals, mise-built runtimes).
+  programs.nix-ld.enable = true;
+
+  # sway/scripts/startup starts Arch's xfce-polkit, which doesn't exist here.
+  systemd.user.services.polkit-gnome-authentication-agent-1 = {
+    description = "polkit-gnome authentication agent";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+      Restart = "on-failure";
+    };
+  };
+
   fonts.packages = with pkgs; [
     noto-fonts
     noto-fonts-cjk-sans

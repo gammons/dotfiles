@@ -117,3 +117,29 @@ with subtest("home: themes/current defaults to kanagawa and is never overwritten
         machine.succeed(f"ln -sfn nord {current}")
         machine.succeed(f"systemctl restart '{hm_unit(user)}'")
         assert machine.succeed(f"readlink {current}").strip() == "nord"
+
+with subtest("packages: tools found on the Arch laptop"):
+    binaries = [
+        # CLI / dev
+        "kubectl", "terraform", "gcloud", "dotnet", "psql", "mosh", "csvlens",
+        "vhs", "wtype", "rsync", "zip", "showmount",
+        # AI / CLI
+        "opencode", "claude", "doppler", "render", "agent-browser",
+        # Hardware / diagnostics
+        "powertop", "ddcutil", "i2cdetect", "lshw", "dmidecode", "libinput",
+        # Desktop
+        "kitty", "cameractrls", "orca-slicer", "paseo", "spotifast", "handy",
+        "steam", "thunar", "localsend_app", "gpu-screen-recorder",
+    ]
+    missing = [b for b in binaries if machine.execute(f"command -v {b}")[0] != 0]
+    assert not missing, f"missing from PATH: {missing}"
+
+with subtest("desktop: nix-ld, thumbnails, gvfs, polkit agent"):
+    machine.succeed("test -e /lib64/ld-linux-x86-64.so.2")
+    machine.succeed("nix-store -qR /run/current-system | grep -q -- '-tumbler-'")
+    machine.succeed("nix-store -qR /run/current-system | grep -q -- '-gvfs-'")
+    unit = machine.succeed("cat /etc/systemd/user/polkit-gnome-authentication-agent-1.service")
+    assert "/libexec/polkit-gnome-authentication-agent-1" in unit, unit
+    machine.succeed(
+        "test -L /etc/systemd/user/graphical-session.target.wants/polkit-gnome-authentication-agent-1.service"
+    )
