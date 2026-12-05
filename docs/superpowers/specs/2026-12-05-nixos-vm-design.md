@@ -179,3 +179,18 @@ a dotfiles branch, with approval.
    - `docker run --rm hello-world` succeeds (also proves guest internet).
 4. User logs in at tuigreet and confirms swayfx, noctalia, and a terminal;
    sway/noctalia logs watched over SSH meanwhile.
+
+## Deviations (recorded during planning)
+
+1. Noctalia's user service comes from the nixpkgs NixOS module
+   `programs.noctalia.systemd.enable` (in `modules/desktop.nix`), plus
+   `StartLimitIntervalSec=0` and `RestartSec=1`, instead of a Home Manager unit.
+2. The host's `~/dotfiles` is mounted once at `/mnt/dotfiles` (virtiofs); each VM
+   user's `~/dotfiles` is a Home Manager symlink to it.
+3. `silver-searcher` was removed from nixpkgs; `silver-searcher-ng` (`ag`) replaces it.
+4. Also excluded from linking: `.config/systemd/user/noctalia.service` and
+   `.local/share/applications/slack.desktop` (both exec `/usr/bin/...`).
+5. `docker-buildx` is dropped as a package; nixpkgs `docker` bundles buildx and compose.
+6. SSH password auth is enabled only in `virtualisation.vmVariant`.
+7. Verification is automated as a NixOS VM test (`checks.x86_64-linux.vm`) plus a
+   manual boot of the real VM for networking and the graphical session.
