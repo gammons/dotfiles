@@ -2,6 +2,8 @@
 # Theme
 ############################
 include ~/.config/themes/current/sway.conf
+# Distro sway snippets: env import on Arch; on NixOS also starts sway-session.target
+include /etc/sway/config.d/*
 
 ############################
 # Outputs
