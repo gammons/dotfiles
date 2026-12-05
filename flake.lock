@@ -1,0 +1,65 @@
+{
+  "nodes": {
+    "dotfiles": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796411034,
+        "narHash": "sha256-WNZkcg0AR1fpYAA/6XGmFStzQklLa5anjKU3OiSrAuA=",
+        "ref": "refs/heads/main",
+        "rev": "9719d08c4ac04203f071c47602caba6100515bcd",
+        "revCount": 451,
+        "type": "git",
+        "url": "file:///home/grant-work/dotfiles"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/grant-work/dotfiles"
+      }
+    },
+    "home-manager": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796442876,
+        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "dotfiles": "dotfiles",
+        "home-manager": "home-manager",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

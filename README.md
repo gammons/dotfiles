@@ -501,3 +501,57 @@ systemctl --user enable noctalia.service
 git clone --depth 1 https://github.com/wbthomason/packer.nvim \
   ~/.local/share/nvim/site/pack/packer/start/packer.nvim
 ```
+
+## NixOS
+
+This repo is also a Nix flake (`flake.nix`, `hosts/`, `modules/`, `home/`, `tests/`).
+Stow ignores all of it: only `base/` is stowed. Home Manager links every tracked file
+in `base/` into `~`, pointing at the live `~/dotfiles/base`, so `~/dotfiles` must be a
+clone of this repo on NixOS machines too.
+
+- `hosts/vm`: a test VM. `hosts/zenbook`: the ASUS Zenbook S 13 (UM5302TA).
+- Design and plans: `docs/superpowers/specs/2026-12-05-*`, `docs/superpowers/plans/2026-12-05-*`.
+
+### VM
+
+```bash
+nix run .#vm          # or: nix build .#vm && ./result/bin/run-vm
+```
+
+- `.#vm` makes QEMU use nixpkgs' mesa (Nix-built QEMU can't load Arch's GL drivers).
+- Log in as `grant` or `grant-work`, password `changeme`. SSH: `ssh -p 2222 grant@localhost`.
+- The VM disk is `./nixos-vm.qcow2` in the launch directory; delete it for a clean disk.
+- The launching user's `~/dotfiles` (or `$DOTFILES_DIR`) is shared live into the VM.
+  Only the VM user with the matching uid can write to it.
+- Headless: `QEMU_OPTS="-display egl-headless" nix run .#vm`.
+
+### Tests
+
+```bash
+nix flake check -L
+```
+
+### Adding a dotfile
+
+Commit it, then rebuild. Flakes only see tracked files. To stop linking a file, add
+it to `excluded` in `home/default.nix`.
+
+### Updating the Zenbook
+
+```bash
+# from Arch (nixos-rebuild isn't installed there):
+nix run nixpkgs#nixos-rebuild -- switch --flake .#zenbook --target-host root@zenbook
+# on the Zenbook:
+sudo nixos-rebuild switch --flake ~/dotfiles#zenbook
+```
+
+### Known gaps
+
+- `sway/scripts/startup` runs `/usr/lib/xfce-polkit/xfce-polkit` (Arch-only); on
+  NixOS that line fails harmlessly and polkit-gnome runs instead.
+- Monitor `output` lines target specific panels.
+- `.zshrc` runs keychain for `id_rsa`; machines without that key print a warning.
+- `.gitconfig`'s credential helper is `/usr/bin/gh`, so HTTPS git auth fails on NixOS.
+- `wallpaper.timer` is linked but not enabled.
+- Every build copies the whole repo (including themes) into the store; reclaim
+  space with `nix-collect-garbage -d`.

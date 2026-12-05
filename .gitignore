@@ -67,3 +67,8 @@ user_credentials.json
 # Python test artifacts
 __pycache__/
 .pytest_cache/
+
+# Nix build outputs and VM disks
+result
+result-*
+*.qcow2

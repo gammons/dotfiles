@@ -1,0 +1,62 @@
+{
+  description = "NixOS configurations ported from ~/dotfiles";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    dotfiles = {
+      url = "git+file:///home/grant-work/dotfiles";
+      flake = false;
+    };
+  };
+
+  outputs =
+    { self, nixpkgs, ... }@inputs:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+      vmModules = [
+        ./hosts/vm
+        ./modules/base.nix
+        ./modules/services.nix
+        ./modules/packages.nix
+        ./modules/desktop.nix
+        ./modules/home.nix
+      ];
+    in
+    {
+      nixosConfigurations.vm = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = vmModules;
+      };
+
+      checks.${system}.vm = nixpkgs.lib.nixos.runTest {
+        name = "vm";
+        hostPkgs = nixpkgs.legacyPackages.${system};
+        node.specialArgs = { inherit inputs; };
+        nodes.machine = {
+          imports = vmModules;
+          virtualisation.memorySize = 4096;
+        };
+        testScript = builtins.readFile ./tests/vm.py;
+      };
+
+      # Nix-built QEMU can't load the host's GL drivers on a non-NixOS host
+      # (it looks in /run/opengl-driver), so point it at nixpkgs' mesa.
+      packages.${system}.vm = pkgs.writeShellScriptBin "run-vm" ''
+        export LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri
+        export GBM_BACKENDS_PATH=${pkgs.mesa}/lib/gbm
+        export __EGL_VENDOR_LIBRARY_FILENAMES=${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json
+        exec ${self.nixosConfigurations.vm.config.system.build.vm}/bin/run-nixos-vm-vm "$@"
+      '';
+
+      apps.${system}.vm = {
+        type = "app";
+        program = "${self.packages.${system}.vm}/bin/run-vm";
+      };
+    };
+}
