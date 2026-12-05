@@ -143,3 +143,19 @@ with subtest("desktop: nix-ld, thumbnails, gvfs, polkit agent"):
     machine.succeed(
         "test -L /etc/systemd/user/graphical-session.target.wants/polkit-gnome-authentication-agent-1.service"
     )
+
+with subtest("home: dotfiles-clone service, skipped where ~/dotfiles exists"):
+    for user in ["grant", "grant-work"]:
+        unit = machine.succeed(f"cat /home/{user}/.config/systemd/user/dotfiles-clone.service")
+        assert "clone --branch nixos https://github.com/gammons/dotfiles %h/dotfiles" in unit, unit
+        assert "ConditionPathExists=!%h/dotfiles" in unit, unit
+        assert "ConditionPathIsSymbolicLink=!%h/dotfiles" in unit, unit
+        assert "Restart=on-failure" in unit, unit
+        machine.succeed(f"test -L /home/{user}/.config/systemd/user/default.target.wants/dotfiles-clone.service")
+        # In the VM ~/dotfiles is a symlink to the shared folder, so the service must skip.
+        machine.succeed(f"loginctl enable-linger {user}")
+        uid = machine.succeed(f"id -u {user}").strip()
+        machine.wait_for_unit(f"user@{uid}.service")
+        machine.wait_until_succeeds(
+            f"systemctl --machine={user}@.host --user show dotfiles-clone -p ConditionResult | grep -qx ConditionResult=no"
+        )

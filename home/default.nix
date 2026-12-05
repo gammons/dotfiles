@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # Read only to list files; links point at the live repo in ~/dotfiles.
   base = ../base;
@@ -26,6 +31,10 @@ let
 
   dotfiles = lib.subtractLists excluded (listFiles base "");
   repo = "${config.home.homeDirectory}/dotfiles/base";
+
+  # Switch to "main" once the nixos branch is merged.
+  cloneBranch = "nixos";
+  cloneUrl = "https://github.com/gammons/dotfiles";
 in
 {
   home.file = lib.genAttrs dotfiles (path: {
@@ -40,6 +49,24 @@ in
       run ln -s kanagawa "$current"
     fi
   '';
+
+  # On a fresh machine the links above point into a ~/dotfiles that doesn't exist
+  # yet; clone it on first login. Retries until the network is up.
+  systemd.user.services.dotfiles-clone = {
+    Unit = {
+      Description = "Clone ~/dotfiles on a fresh machine";
+      ConditionPathExists = "!%h/dotfiles";
+      ConditionPathIsSymbolicLink = "!%h/dotfiles";
+      StartLimitIntervalSec = 0;
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe pkgs.git} clone --branch ${cloneBranch} ${cloneUrl} %h/dotfiles";
+      Restart = "on-failure";
+      RestartSec = 30;
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
 
   home.stateVersion = "26.11";
 }
