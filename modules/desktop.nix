@@ -51,7 +51,21 @@
   programs.thunar.enable = true;
   services.tumbler.enable = true;
   services.gvfs.enable = true;
-  programs.localsend.enable = true;
+  programs.localsend = {
+    enable = true;
+    # nixpkgs' wrapper puts zlib on LD_LIBRARY_PATH with literal quotes, so
+    # libz.so.1 isn't found. Re-wrap with a correct path; drop once fixed upstream.
+    package = pkgs.symlinkJoin {
+      name = "localsend-${pkgs.localsend.version}";
+      paths = [ pkgs.localsend ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/localsend_app \
+          --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ pkgs.zlib ]}
+      '';
+      inherit (pkgs.localsend) meta;
+    };
+  };
   programs.gpu-screen-recorder.enable = true;
 
   # Run prebuilt binaries (~/.local/bin, npm globals, mise-built runtimes).
