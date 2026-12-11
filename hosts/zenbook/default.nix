@@ -36,6 +36,11 @@
   # the greeter keeps the password that unlocks gnome-keyring.
   services.fprintd.enable = true;
   security.pam.services.login.fprintAuth = false;
+
+  # Match the output scales in base/.config/sway/config; the greeter's automatic
+  # scale is larger than sway's 1.5 on the laptop panel.
+  services.displayManager.noctalia-greeter.settings.output.scales =
+    "eDP-1:1.5; DP-1:1; DP-2:1; DP-3:1; DP-4:1";
   # noctalia's power widget uses this; common-pc-laptop turns TLP off when it's on.
   services.power-profiles-daemon.enable = true;
 

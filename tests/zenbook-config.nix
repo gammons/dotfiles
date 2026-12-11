@@ -47,6 +47,7 @@ let
     { ok = c.services.openssh.settings.PermitRootLogin == "prohibit-password"; msg = "root login by key only"; }
     { ok = rootKeys.keyFiles != [ ] || rootKeys.keys != [ ]; msg = "root has an SSH key"; }
     { ok = c.services.displayManager.noctalia-greeter.enable; msg = "Noctalia Greeter"; }
+    { ok = c.services.displayManager.noctalia-greeter.settings.output.scales or "" == "eDP-1:1.5; DP-1:1; DP-2:1; DP-3:1; DP-4:1"; msg = "greeter scales match sway's outputs"; }
     { ok = lib.hasInfix (builtins.unsafeDiscardStringContext "XDG_DATA_DIRS=${c.services.displayManager.sessionData.desktops}/share") (builtins.unsafeDiscardStringContext c.services.greetd.settings.default_session.command); msg = "greeter sees NixOS sessions"; }
     { ok = c.services.fprintd.enable; msg = "fprintd on (Elan 04f3:0c6e reader)"; }
     { ok = fprint "sudo" && fprint "polkit-1"; msg = "fingerprint for sudo and polkit"; }
