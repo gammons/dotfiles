@@ -7,6 +7,21 @@ let
   login = c.services.logind.settings.Login;
   rootKeys = c.users.users.root.openssh.authorizedKeys;
   hm = u: c.home-manager.users.${u};
+  # Does this PAM service's auth stack use pam_fprintd, directly or through the
+  # services it substacks/includes (greetd's auth is `substack login`)?
+  fprint =
+    svc:
+    let
+      lines = lib.splitString "\n" c.security.pam.services.${svc}.text;
+      refs = lib.concatMap (
+        l:
+        let
+          m = builtins.match "auth +(substack|include) +([^ ]+).*" l;
+        in
+        if m == null then [ ] else [ (lib.elemAt m 1) ]
+      ) lines;
+    in
+    lib.any (l: builtins.match "auth .*pam_fprintd\\.so.*" l != null) lines || lib.any fprint refs;
   checks = [
     { ok = c.networking.hostName == "zenbook"; msg = "hostName is zenbook"; }
     { ok = c.boot.kernelPackages.kernel.version == pkgs.linuxPackages_latest.kernel.version; msg = "kernel is linuxPackages_latest"; }
@@ -31,6 +46,10 @@ let
     { ok = c.services.openssh.enable && c.services.openssh.settings.PasswordAuthentication == false; msg = "sshd key-only"; }
     { ok = c.services.openssh.settings.PermitRootLogin == "prohibit-password"; msg = "root login by key only"; }
     { ok = rootKeys.keyFiles != [ ] || rootKeys.keys != [ ]; msg = "root has an SSH key"; }
+    { ok = c.services.fprintd.enable; msg = "fprintd on (Elan 04f3:0c6e reader)"; }
+    { ok = fprint "sudo" && fprint "polkit-1"; msg = "fingerprint for sudo and polkit"; }
+    { ok = !fprint "greetd"; msg = "greeter keeps the password (it unlocks gnome-keyring)"; }
+    { ok = !fprint "login"; msg = "no pam_fprintd in login (noctalia's lock screen drives the reader itself)"; }
     { ok = c.programs.appimage.enable && c.programs.appimage.binfmt; msg = "AppImage support with binfmt"; }
     { ok = lib.all (u: (hm u).systemd.user.services ? grok-bot-download) users; msg = "grok-bot-download service"; }
     { ok = lib.all (u: (hm u).systemd.user.services.grok-bot-download.Unit.ConditionPathExists or "" == "!%h/Applications/Grok_Bot.AppImage") users; msg = "grok-bot-download only when missing"; }

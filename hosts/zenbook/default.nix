@@ -30,6 +30,12 @@
   hardware.enableRedistributableFirmware = true;
   hardware.bluetooth.enable = true;
   services.fwupd.enable = true;
+  # Elan 04f3:0c6e reader; enroll with fprintd-enroll. Fingerprint works for sudo
+  # and polkit. login stays password-only: noctalia's lock screen checks passwords
+  # against it while driving the reader itself, and greetd's auth substacks it, so
+  # the greeter keeps the password that unlocks gnome-keyring.
+  services.fprintd.enable = true;
+  security.pam.services.login.fprintAuth = false;
   # noctalia's power widget uses this; common-pc-laptop turns TLP off when it's on.
   services.power-profiles-daemon.enable = true;
 
