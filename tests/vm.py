@@ -1,3 +1,5 @@
+import re
+
 machine.wait_for_unit("multi-user.target")
 
 with subtest("base: users, shells, nix settings, locale"):
@@ -55,8 +57,20 @@ with subtest("desktop: greetd, swayfx, noctalia unit, fonts, portals"):
     greetd_toml = machine.succeed(
         "grep -o '/nix/store/[^ ]*-greetd.toml' /etc/systemd/system/greetd.service"
     ).strip()
-    machine.succeed(f"grep -q 'tuigreet --time --remember --cmd sway' {greetd_toml}")
-    machine.succeed("[ \"$(stat -c %U /var/cache/tuigreet)\" = greeter ]")
+    greetd_cfg = machine.succeed(f"cat {greetd_toml}")
+    assert "noctalia-greeter-session" in greetd_cfg and "tuigreet" not in greetd_cfg, greetd_cfg
+    data_dirs_match = re.search(r"XDG_DATA_DIRS=(\S+)", greetd_cfg)
+    assert data_dirs_match, f"greeter command doesn't set XDG_DATA_DIRS: {greetd_cfg}"
+    data_dirs = data_dirs_match.group(1)
+    machine.succeed(f"env XDG_DATA_DIRS={data_dirs} noctalia-greeter sessions | grep -qx Sway")
+    machine.succeed('[ "$(stat -c %U /var/lib/noctalia-greeter)" = greeter ]')
+    toml = machine.succeed("cat /var/lib/noctalia-greeter/greeter.toml")
+    assert 'default = "Sway"' in toml and "phinger-cursors-dark" in toml and "size = 24" in toml, toml
+    # The greeter itself stays up: greetd restarts a greeter that exits immediately.
+    machine.wait_until_succeeds("pgrep -u greeter -f noctalia-greeter-compositor")
+    machine.sleep(5)
+    machine.succeed("pgrep -u greeter -f noctalia-greeter-compositor")
+    machine.succeed('[ "$(systemctl show greetd -p NRestarts --value)" = 0 ]')
     machine.succeed("nix-store -qR /run/current-system | grep -q -- '-swayfx-unwrapped-'")
     unit = machine.succeed("cat /etc/systemd/user/noctalia.service")
     assert "ExecStart=/nix/store/" in unit and "/bin/noctalia" in unit, unit

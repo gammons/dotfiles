@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   programs.sway = {
     enable = true;
@@ -17,15 +22,28 @@
     serviceConfig.RestartSec = 1;
   };
 
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    settings = {
+      session.default = "Sway";
+      cursor.size = 24;
+    };
+    cursorTheme = {
+      package = pkgs.phinger-cursors;
+      name = "phinger-cursors-dark";
+    };
+  };
   services.greetd = {
     enable = true;
+    # The greeter finds sessions in $XDG_DATA_DIRS/wayland-sessions; greetd starts
+    # it with an empty environment, so point it at NixOS's session list. greetd
+    # runs `exec <command>`, so a bare VAR=value prefix would be taken as the
+    # program name; set it through env.
     settings.default_session = {
-      command = "${lib.getExe pkgs.tuigreet} --time --remember --cmd sway";
+      command = "${lib.getExe' pkgs.coreutils "env"} XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share ${lib.getExe' config.services.displayManager.noctalia-greeter.package "noctalia-greeter-session"}";
       user = "greeter";
     };
   };
-  # tuigreet --remember stores the last user here.
-  systemd.tmpfiles.rules = [ "d /var/cache/tuigreet 0755 greeter greeter -" ];
 
   xdg.portal = {
     enable = true;
