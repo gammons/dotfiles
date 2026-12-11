@@ -41,6 +41,16 @@ in
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
   });
 
+  # Sway's own cursor is set with `seat * xcursor_theme` in base/.config/sway/config.
+  home.pointerCursor = {
+    enable = true;
+    package = pkgs.phinger-cursors;
+    name = "phinger-cursors-dark";
+    size = 24;
+    gtk.enable = true;
+  };
+  gtk.enable = true;
+
   # changetheme owns this link; only create it on a fresh home.
   home.activation.themeCurrent = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     current="$HOME/.config/themes/current"
