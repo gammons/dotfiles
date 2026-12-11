@@ -71,6 +71,12 @@
   # Run prebuilt binaries (~/.local/bin, npm globals, mise-built runtimes).
   programs.nix-ld.enable = true;
 
+  # Run AppImages directly (Grok Bot; see home/default.nix).
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
   # sway/scripts/startup starts Arch's xfce-polkit, which doesn't exist here.
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     description = "polkit-gnome authentication agent";

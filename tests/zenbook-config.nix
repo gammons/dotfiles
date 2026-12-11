@@ -6,6 +6,7 @@ let
   users = lib.attrNames c.my.users;
   login = c.services.logind.settings.Login;
   rootKeys = c.users.users.root.openssh.authorizedKeys;
+  hm = u: c.home-manager.users.${u};
   checks = [
     { ok = c.networking.hostName == "zenbook"; msg = "hostName is zenbook"; }
     { ok = c.boot.kernelPackages.kernel.version == pkgs.linuxPackages_latest.kernel.version; msg = "kernel is linuxPackages_latest"; }
@@ -30,6 +31,10 @@ let
     { ok = c.services.openssh.enable && c.services.openssh.settings.PasswordAuthentication == false; msg = "sshd key-only"; }
     { ok = c.services.openssh.settings.PermitRootLogin == "prohibit-password"; msg = "root login by key only"; }
     { ok = rootKeys.keyFiles != [ ] || rootKeys.keys != [ ]; msg = "root has an SSH key"; }
+    { ok = c.programs.appimage.enable && c.programs.appimage.binfmt; msg = "AppImage support with binfmt"; }
+    { ok = lib.all (u: (hm u).systemd.user.services ? grok-bot-download) users; msg = "grok-bot-download service"; }
+    { ok = lib.all (u: (hm u).systemd.user.services.grok-bot-download.Unit.ConditionPathExists or "" == "!%h/Applications/Grok_Bot.AppImage") users; msg = "grok-bot-download only when missing"; }
+    { ok = lib.all (u: (hm u).xdg.desktopEntries ? grok-bot) users; msg = "Grok Bot menu entry"; }
   ];
   failed = lib.filter (x: !x.ok) checks;
 in

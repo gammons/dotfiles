@@ -78,5 +78,37 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
+  # Grok Bot updates its own AppImage and refuses to run once it's 14 days out of
+  # date, so Nix only fetches the first copy; this URL redirects to the latest.
+  systemd.user.services.grok-bot-download = {
+    Unit = {
+      Description = "Download the Grok Bot AppImage";
+      ConditionPathExists = "!%h/Applications/Grok_Bot.AppImage";
+      StartLimitIntervalSec = 0;
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = pkgs.writeShellScript "grok-bot-download" ''
+        set -euo pipefail
+        dest="$HOME/Applications/Grok_Bot.AppImage"
+        mkdir -p "$HOME/Applications"
+        ${lib.getExe pkgs.curl} -fL --retry 3 -o "$dest.part" \
+          https://api2.cursor.sh/updates/download/stable/linux-x64/grok-bot-6f47c900083d6a0c
+        chmod +x "$dest.part"
+        mv "$dest.part" "$dest"
+      '';
+      Restart = "on-failure";
+      RestartSec = 30;
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
+
+  xdg.desktopEntries.grok-bot = {
+    name = "Grok Bot";
+    exec = "${config.home.homeDirectory}/Applications/Grok_Bot.AppImage";
+    terminal = false;
+    categories = [ "Utility" ];
+  };
+
   home.stateVersion = "26.11";
 }
