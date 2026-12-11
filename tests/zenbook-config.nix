@@ -7,6 +7,16 @@ let
   login = c.services.logind.settings.Login;
   rootKeys = c.users.users.root.openssh.authorizedKeys;
   hm = u: c.home-manager.users.${u};
+  vt2 = c.systemd.services.greetd-vt2 or { };
+  vt2Toml =
+    if vt2 ? serviceConfig.ExecStart then
+      builtins.fromTOML (
+        builtins.unsafeDiscardStringContext (
+          builtins.readFile (lib.last (lib.splitString " " vt2.serviceConfig.ExecStart))
+        )
+      )
+    else
+      { };
   # Does this PAM service's auth stack use pam_fprintd, directly or through the
   # services it substacks/includes (greetd's auth is `substack login`)?
   fprint =
@@ -49,6 +59,11 @@ let
     { ok = c.services.displayManager.noctalia-greeter.enable; msg = "Noctalia Greeter"; }
     { ok = c.services.displayManager.noctalia-greeter.settings.output.scales or "" == "eDP-1:1.5; DP-1:1; DP-2:1; DP-3:1; DP-4:1"; msg = "greeter scales match sway's outputs"; }
     { ok = lib.hasInfix (builtins.unsafeDiscardStringContext "XDG_DATA_DIRS=${c.services.displayManager.sessionData.desktops}/share") (builtins.unsafeDiscardStringContext c.services.greetd.settings.default_session.command); msg = "greeter sees NixOS sessions"; }
+    { ok = vt2 != { } && lib.elem "graphical.target" vt2.wantedBy; msg = "greetd-vt2 enabled"; }
+    { ok = lib.elem "getty@tty2.service" (vt2.conflicts or [ ]); msg = "greetd-vt2 conflicts with getty@tty2"; }
+    { ok = !(c.systemd.services."autovt@tty2".enable or true); msg = "autovt@tty2 masked"; }
+    { ok = (vt2Toml.terminal.vt or null) == 2 && (vt2Toml.terminal.switch or null) == false; msg = "greetd-vt2 on VT 2, doesn't take the screen at boot"; }
+    { ok = (vt2Toml.default_session or null) == c.services.greetd.settings.default_session; msg = "greetd-vt2 runs the same greeter as VT 1"; }
     { ok = c.services.fprintd.enable; msg = "fprintd on (Elan 04f3:0c6e reader)"; }
     { ok = fprint "sudo" && fprint "polkit-1"; msg = "fingerprint for sudo and polkit"; }
     { ok = !fprint "greetd"; msg = "greeter keeps the password (it unlocks gnome-keyring)"; }

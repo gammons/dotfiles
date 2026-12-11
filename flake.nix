@@ -65,6 +65,17 @@
           };
           testScript = builtins.readFile ./tests/vm.py;
         };
+        greeter-vt2 = nixpkgs.lib.nixos.runTest {
+          name = "greeter-vt2";
+          hostPkgs = pkgs;
+          node.specialArgs = { inherit inputs; };
+          nodes.machine = {
+            imports = vmModules ++ [ ./hosts/zenbook/greeter-vt2.nix ];
+            virtualisation.memorySize = 4096;
+            environment.systemPackages = [ pkgs.jq ];
+          };
+          testScript = builtins.readFile ./tests/greeter-vt2.py;
+        };
         dotfiles-paths = import ./tests/dotfiles-paths.nix { inherit pkgs; };
         lid-scripts = import ./tests/lid-scripts.nix { inherit pkgs; };
         zenbook-disk = import ./tests/zenbook-disk.nix { inherit pkgs disko; };

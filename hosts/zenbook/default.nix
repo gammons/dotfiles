@@ -10,6 +10,7 @@
   imports = with inputs.nixos-hardware.nixosModules; [
     (import ./disk.nix { })
     ./sleep.nix
+    ./greeter-vt2.nix
     ./hardware-configuration.nix
     common-cpu-amd
     common-cpu-amd-pstate
