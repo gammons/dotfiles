@@ -2,15 +2,31 @@
 # Lock this session, then switch to the other user's session on this seat, or
 # to the other VT's login screen if nobody else is logged in (VT 1 <-> VT 2).
 
-other=$(loginctl list-sessions --json=short | jq -r --arg me "$USER" \
-  'first(.[] | select(.seat == "seat0" and .class == "user" and .user != $me) | .session) // empty')
+other=
+for id in $(loginctl list-sessions --json=short | jq -r --arg me "$USER" \
+  '.[] | select(.seat == "seat0" and .class == "user" and .user != $me) | .session'); do
+  # A session that's logging out lingers as "closing"; it's not one to switch to.
+  if [ "$(loginctl show-session "$id" -p State --value)" != closing ]; then
+    other=$id
+    break
+  fi
+done
 
 noctalia msg session lock
-# Leave only once the lock screen is up, so coming back never shows the desktop.
+# Leave only once the lock screen is up, so coming back never shows the desktop
+# and no unlocked session is left behind.
+locked=no
 for _ in $(seq 20); do
-  [ "$(loginctl show-session "$XDG_SESSION_ID" -p LockedHint --value)" = yes ] && break
+  if [ "$(loginctl show-session "$XDG_SESSION_ID" -p LockedHint --value)" = yes ]; then
+    locked=yes
+    break
+  fi
   sleep 0.1
 done
+if [ "$locked" != yes ]; then
+  noctalia msg notification-show "Didn't switch user" "The lock screen didn't come up, so this session stayed on screen."
+  exit 1
+fi
 
 if [ -n "$other" ]; then
   loginctl activate "$other"

@@ -24,10 +24,13 @@ done
 # manager so that user services (like noctalia) inherit them.
 # XDG_SESSION_TYPE: greetd starts sway with "tty"; Chrome's WebRTC only uses the
 # screen-share portal when it is "wayland" (else X11 capture: black/empty).
+# XDG_SESSION_ID: noctalia finds its logind session through it (lock/unlock
+# requests, LockedHint); as a user service it has no other way.
 dbus-update-activation-environment --systemd \
     DISPLAY \
     WAYLAND_DISPLAY \
     SWAYSOCK \
+    XDG_SESSION_ID \
     XDG_CURRENT_DESKTOP=sway \
     XDG_SESSION_TYPE=wayland \
     QT_QPA_PLATFORM=wayland

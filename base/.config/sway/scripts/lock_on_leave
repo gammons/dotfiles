@@ -3,7 +3,8 @@
 # another user's switch), so a session left in the background is never unlocked.
 
 was=yes
-while true; do
+# sway removes its socket on exit; stop with it rather than outliving the session.
+while [ -S "${SWAYSOCK:-}" ]; do
   now=$(loginctl show-session "$XDG_SESSION_ID" -p Active --value)
   if [ "$was" = yes ] && [ "$now" = no ]; then
     noctalia msg session lock
