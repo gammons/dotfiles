@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Lock this session, then switch to the other user's session on this seat, or
+# to the other VT's login screen if nobody else is logged in (VT 1 <-> VT 2).
+
+other=$(loginctl list-sessions --json=short | jq -r --arg me "$USER" \
+  'first(.[] | select(.seat == "seat0" and .class == "user" and .user != $me) | .session) // empty')
+
+noctalia msg session lock
+# Leave only once the lock screen is up, so coming back never shows the desktop.
+for _ in $(seq 20); do
+  [ "$(loginctl show-session "$XDG_SESSION_ID" -p LockedHint --value)" = yes ] && break
+  sleep 0.1
+done
+
+if [ -n "$other" ]; then
+  loginctl activate "$other"
+else
+  [ "${XDG_VTNR:-1}" = 2 ] && vt=1 || vt=2
+  busctl call org.freedesktop.login1 /org/freedesktop/login1/seat/seat0 \
+    org.freedesktop.login1.Seat SwitchTo u "$vt"
+fi

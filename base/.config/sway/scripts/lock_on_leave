@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Lock this session when it stops being the one on screen (Ctrl+Alt+F1/F2 or
+# another user's switch), so a session left in the background is never unlocked.
+
+was=yes
+while true; do
+  now=$(loginctl show-session "$XDG_SESSION_ID" -p Active --value)
+  if [ "$was" = yes ] && [ "$now" = no ]; then
+    noctalia msg session lock
+  fi
+  [ -n "$now" ] && was=$now
+  sleep 1
+done

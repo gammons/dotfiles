@@ -78,6 +78,7 @@
         };
         dotfiles-paths = import ./tests/dotfiles-paths.nix { inherit pkgs; };
         lid-scripts = import ./tests/lid-scripts.nix { inherit pkgs; };
+        user-switch = import ./tests/user-switch.nix { inherit pkgs; };
         zenbook-disk = import ./tests/zenbook-disk.nix { inherit pkgs disko; };
         zenbook-config = import ./tests/zenbook-config.nix {
           inherit pkgs;

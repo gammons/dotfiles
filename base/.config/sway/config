@@ -222,6 +222,11 @@ exec_always ~/.config/sway/scripts/start_noctalia
 
 exec gnome-keyring-daemon --start --components=secrets
 
+# grant and grant-work side by side (VT 1 and VT 2): Super+Shift+U locks this
+# session and switches to the other; sessions left in the background get locked.
+bindsym Mod4+Shift+u exec ~/.config/sway/scripts/switch_user
+exec ~/.config/sway/scripts/lock_on_leave
+
 ############################
 # Further customization
 ############################
