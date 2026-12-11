@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Toggle Google Messages scratchpad, launching Chrome if needed.
 APP_ID_PATTERN="chrome-messages.google.com__web"
 

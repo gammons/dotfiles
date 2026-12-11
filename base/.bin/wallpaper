@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 WALLPAPER_DIR="$HOME/.config/themes/current/backgrounds"
 STATE_FILE="$HOME/.wallpaper_state"

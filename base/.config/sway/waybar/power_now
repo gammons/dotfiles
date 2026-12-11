@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Detect laptop model and use appropriate power calculation
 if [[ -f /sys/class/power_supply/BAT0/power_now ]]; then

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Script to toggle the global Hyprland setting decoration:dim_inactive.
 
 # 1. Read the current integer value of the setting (0 for false, 1 for true).

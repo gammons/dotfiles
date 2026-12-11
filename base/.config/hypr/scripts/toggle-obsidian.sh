@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Simple Obsidian toggle - matching sway config approach
 OBSIDIAN_CLASS="obsidian"

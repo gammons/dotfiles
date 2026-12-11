@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # theme-set hook: scope the screensaver branding to the active theme.
 # If the theme ships a screensaver.txt, use it as the screensaver art;
 # otherwise restore the stock Omarchy logo. Runs on every theme switch via

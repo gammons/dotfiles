@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Get the special workspace ID for floating Obsidian
 SPECIAL_WORKSPACE="special:obsidian"

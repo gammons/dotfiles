@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Native niri scratchpad toggle wrapper
 # Usage: scratchpad-toggle.sh <app-id> <spawn-command>
 

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Get the special workspace ID for the floating terminal
 SPECIAL_WORKSPACE="special:terminal"
