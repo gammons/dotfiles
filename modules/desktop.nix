@@ -26,11 +26,11 @@
     enable = true;
     settings = {
       session.default = "Sway";
-      cursor.size = 24;
+      cursor.size = 32;
     };
     cursorTheme = {
-      package = pkgs.phinger-cursors;
-      name = "phinger-cursors-dark";
+      package = pkgs.comixcursors.White;
+      name = "ComixCursors-White";
     };
   };
   services.greetd = {

@@ -44,9 +44,9 @@ in
   # Sway's own cursor is set with `seat * xcursor_theme` in base/.config/sway/config.
   home.pointerCursor = {
     enable = true;
-    package = pkgs.phinger-cursors;
-    name = "phinger-cursors-dark";
-    size = 24;
+    package = pkgs.comixcursors.White;
+    name = "ComixCursors-White";
+    size = 32;
     gtk.enable = true;
   };
   gtk.enable = true;

@@ -12,6 +12,9 @@ def greeter_ttys():
 
 with subtest("VT 2 waits: only VT 1's greeter at boot, VT 1 stays on screen"):
     machine.wait_until_succeeds("pgrep -u greeter -f noctalia-greeter-compositor")
+    # Switching VTs while a greeter is still starting crashes its compositor
+    # (noctalia-greeter 1.7.1; greetd restarts it). Wait until VT 1's is drawn.
+    machine.wait_until_succeeds("journalctl -b -t noctalia-greeter | grep -q 'greeter initialized'", timeout=120)
     machine.sleep(3)
     assert greeter_ttys() == ["tty1"], greeter_ttys()
     assert machine.succeed("cat /sys/class/tty/tty0/active").strip() == "tty1"

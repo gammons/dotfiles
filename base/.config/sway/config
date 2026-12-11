@@ -55,7 +55,7 @@ input "type:pointer" {
 ############################
 # Cursor
 ############################
-seat * xcursor_theme phinger-cursors-dark 24
+seat * xcursor_theme ComixCursors-White 32
 
 ############################
 # Variables

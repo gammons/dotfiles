@@ -65,7 +65,7 @@ with subtest("desktop: greetd, swayfx, noctalia unit, fonts, portals"):
     machine.succeed(f"env XDG_DATA_DIRS={data_dirs} noctalia-greeter sessions | grep -qx Sway")
     machine.succeed('[ "$(stat -c %U /var/lib/noctalia-greeter)" = greeter ]')
     toml = machine.succeed("cat /var/lib/noctalia-greeter/greeter.toml")
-    assert 'default = "Sway"' in toml and "phinger-cursors-dark" in toml and "size = 24" in toml, toml
+    assert 'default = "Sway"' in toml and "ComixCursors-White" in toml and "size = 32" in toml, toml
     # The greeter itself stays up: greetd restarts a greeter that exits immediately.
     machine.wait_until_succeeds("pgrep -u greeter -f noctalia-greeter-compositor")
     machine.sleep(5)
