@@ -35,6 +35,8 @@ let
     { ok = lib.all (u: (hm u).systemd.user.services ? grok-bot-download) users; msg = "grok-bot-download service"; }
     { ok = lib.all (u: (hm u).systemd.user.services.grok-bot-download.Unit.ConditionPathExists or "" == "!%h/Applications/Grok_Bot.AppImage") users; msg = "grok-bot-download only when missing"; }
     { ok = lib.all (u: (hm u).xdg.desktopEntries ? grok-bot) users; msg = "Grok Bot menu entry"; }
+    { ok = lib.all (u: lib.hasInfix "--no-sandbox" (hm u).xdg.desktopEntries.grok-bot.exec or "") users; msg = "Grok Bot runs with --no-sandbox (upstream webview crash)"; }
+    { ok = lib.all (u: lib.elem "x-scheme-handler/sand" (if (hm u).xdg.desktopEntries.grok-bot.mimeType or null == null then [ ] else (hm u).xdg.desktopEntries.grok-bot.mimeType)) users; msg = "Grok Bot handles sand:// sign-in links"; }
   ];
   failed = lib.filter (x: !x.ok) checks;
 in

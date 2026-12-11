@@ -103,11 +103,18 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
+  # --no-sandbox: upstream's Electron build crashes its sandboxed webview (the
+  # agent's screen); see github.com/jordangarrison/grok-bot-flake. Browser sign-in
+  # returns through sand:// links, so this entry has to handle them.
   xdg.desktopEntries.grok-bot = {
     name = "Grok Bot";
-    exec = "${config.home.homeDirectory}/Applications/Grok_Bot.AppImage";
+    exec = "${config.home.homeDirectory}/Applications/Grok_Bot.AppImage --no-sandbox %U";
     terminal = false;
     categories = [ "Utility" ];
+    mimeType = [
+      "x-scheme-handler/sand"
+      "x-scheme-handler/grokbot"
+    ];
   };
 
   home.stateVersion = "26.11";
