@@ -3,6 +3,7 @@
   environment.systemPackages = with pkgs; [
     # CLI
     git
+    gnumake
     ghostty
     foot
     atuin

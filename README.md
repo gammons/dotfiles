@@ -542,8 +542,12 @@ it to `excluded` in `home/default.nix`.
 # from Arch (nixos-rebuild isn't installed there):
 nix run nixpkgs#nixos-rebuild -- switch --flake .#zenbook --target-host root@zenbook
 # on the Zenbook:
-sudo nixos-rebuild switch --flake ~/dotfiles#zenbook
+make check     # preview package updates without changing anything
+make upgrade   # update flake.lock, show the diff, switch (asks for sudo)
+make switch    # apply config changes without updating inputs
 ```
+
+Run `make` for all targets. Commit `flake.lock` after a successful upgrade.
 
 ### Known gaps
 
